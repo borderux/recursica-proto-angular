@@ -9,6 +9,7 @@
     "prebuild": "npm run generate",
     "build": "npm run format && npm run lint:fix && npm run lint && npm run check-types && ng build",
     "preview": "ng build && serve -s dist/recursica-proto-angular/browser -p 4300",
+    "publish:local": "npm run build && serve -s dist/recursica-proto-angular/browser -p 4300",
     "lint": "ng lint",
     "lint:fix": "ng lint --fix",
     "format": "prettier --write \"**/*.{js,ts,html,json,md,css,scss}\"",
