@@ -53,14 +53,17 @@ See an existing prototype that submits a form (edit modal, settings page, etc.) 
 | `dev`                     | dev server                                                             |
 | `build`                   | format → lint:fix → lint → full type/template check → production build |
 | `preview`                 | serve the production build locally                                     |
+| `publish:local`           | full `build`, then serve it locally (http://localhost:4300)            |
 | `lint` / `lint:fix`       | lint the project, with/without autofix                                 |
 | `format` / `format:check` | Prettier over the whole tree                                           |
 | `check-types`             | full project type/template check                                       |
 
 ## CI (`.github/workflows/`)
 
-- **`pull-request.yml`** — on every PR: one install/build job (format, lint, type-check, and build all happen inside the single build step) publishes the result as a live preview and posts the link into the PR description. A failing build/lint/type-check fails the PR and skips the preview. Tears the preview down automatically on PR close.
-- **`deploy.yml`** — on push to `main`: builds and publishes to GitHub Pages. Ships a `404.html` fallback (a copy of `index.html`) so deep links into a client-side route still resolve, since Pages has no rewrite rules of its own.
+GitHub Pages is opt-in. Both workflows publish only when the repository variable `PUBLISH_TO_GITHUB_PAGES` is `true`; without it, PRs still get the build check and nothing is published. Repos that publish another way leave it unset, and anyone can publish on their own computer with `npm run publish:local`.
+
+- **`pull-request.yml`** — on every PR: one install/build job (format, lint, type-check, and build all happen inside the single build step); when Pages is on, it publishes the result as a live preview and posts the link into the PR description. A failing build/lint/type-check fails the PR and skips the preview. Tears the preview down automatically on PR close.
+- **`deploy.yml`** — on push to `main`, when Pages is on: builds and publishes to GitHub Pages. Ships a `404.html` fallback (a copy of `index.html`) so deep links into a client-side route still resolve, since Pages has no rewrite rules of its own.
   - **First-time setup** (not done by the workflow): GitHub Pages must be enabled once in repo Settings → Pages, source "Deploy from a branch" → `gh-pages`, after the first deploy run creates that branch.
 
 ## Crawler blocking

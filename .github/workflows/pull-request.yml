@@ -1,3 +1,9 @@
+# Builds every PR (format, lint, type-check and build in one step). The live
+# preview is optional, like deploy.yml: it is published only when the
+# repository variable PUBLISH_TO_GITHUB_PAGES is `true`. Without it the PR
+# still gets the build check, built for the site root (`/`), and nothing is
+# published.
+
 name: PR Preview
 
 on:
@@ -18,7 +24,11 @@ env:
 
 jobs:
   preview:
+    # A closed PR only has a preview to tear down, and only when previews are on.
+    if: github.event.action != 'closed' || vars.PUBLISH_TO_GITHUB_PAGES == 'true'
     runs-on: ubuntu-latest
+    env:
+      PAGES: ${{ vars.PUBLISH_TO_GITHUB_PAGES == 'true' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,16 +46,17 @@ jobs:
 
       - name: Build
         if: github.event.action != 'closed'
-        run: npm run build -- --base-href=/${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
+        run: npm run build -- --base-href=${{ env.PAGES == 'true' && format('/{0}/pr-preview/pr-{1}/', github.event.repository.name, github.event.number) || '/' }}
 
       - name: Add 404 fallback for client-side routing
-        if: github.event.action != 'closed'
+        if: env.PAGES == 'true' && github.event.action != 'closed'
         run: cp ${{ env.DIST_DIR }}/index.html ${{ env.DIST_DIR }}/404.html
 
       # Deploys the preview on open/reopen/synchronize, and tears it down
       # (removing the pr-preview/pr-<number>/ folder + updating its PR
       # comment) on close — the action itself branches on github.event.action.
       - name: Deploy or tear down preview
+        if: env.PAGES == 'true'
         uses: rossjrw/pr-preview-action@v1
         with:
           source-dir: ${{ env.DIST_DIR }}
